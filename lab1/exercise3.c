@@ -1,6 +1,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <time.h>
+#include <pthread.h>
 #include <arm_neon.h>
 #define MAX_THREADS 64 // the most threads the program can start
 struct work { // everything one thread needs
@@ -8,11 +9,11 @@ struct work { // everything one thread needs
   int count; // number of elements in the part
   int reps; // number of passes
 };
-void* worker(void* arg, int argc, char *argv[]) {
+void* worker(void* arg) {
   struct work* w = (struct work*)arg;
-  int num = (argc > 1) ? atoi(argv[1]) : 100000000; // array length
-  int reps = (argc > 2) ? atoi(argv[2]) : 1; // passes
-  // TODO: repeat w->reps times: mult_std(w->a, w->b, w->r, w->count);
+  for(int i=0 ; i < w->reps; i++) {
+    mult_std(w->a, w->b, w->r, w->count);
+  }
   return NULL;
 }
 // in main: read the settings from the command line, as in multiply.c
