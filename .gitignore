@@ -10,3 +10,6 @@ ex3b
 ex4
 ex5
 ex5_zerocopy
+ex2cpu
+.sqlite
+.nsys-rep
