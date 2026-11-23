@@ -3,10 +3,11 @@
 #define PIXELS 921600
 
 __global__ void rgb2greyKernel(uchar4* image, int width, int height ){
-  int indexX = blockIdx.x * blockDim.x + threadIdx.x ;
-  int strideX = blockDim.x * gridDim.x ;
-  for(int i = indexX ; i < PIXELS ; i+= strideX){
-    int grey = 0.299*image[i].x + 0.587*image[i].y + 0.114*image[i].z ;
+  int col = blockIdx.x * blockDim.x + threadIdx.x ;
+  int row = blockIdx.y * blockDim.y + threadIdx.y;
+  if(row < height && col < width){
+    int i = row * width + col ;
+    float grey = 0.299f*image[i].x + 0.587f*image[i].y + 0.114f*image[i].z ;
     image[i].x = grey ;
     image[i].y  = grey ;
     image[i].z  = grey ;
@@ -29,9 +30,11 @@ int main( int argc, char** argv ){
         continue;
       break; // EOS
     } 
-    int blockSize = 256;
-    int numBlocks = 48 ;
-    rgb2greyKernel<<<numBlocks, blockSize>>>(image, input->GetWidth(), input->GetHeight());
+    int height = input->GetHeight();
+    int width = input->GetWidth();
+    dim3 DimBlock(8, 8) ;
+    dim3 DimGrid((width + 7)/8, (height + 7)/8);
+    rgb2greyKernel<<<DimGrid, DimBlock>>>(image, width, height);
     if ( output != NULL ) {
       output->Render(image, input->GetWidth(), input->GetHeight());
       // Update status bar
