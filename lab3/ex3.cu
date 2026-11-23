@@ -6,7 +6,7 @@ __global__ void rgb2greyKernel(uchar4* image, uchar4* output, int width, int hei
   int strideX = blockDim.x * gridDim.x ;
   int pixels = width * height ;
   for(int i = indexX ; i < pixels ; i+= strideX){
-    int grey = 0.299*image[i].x + 0.587*image[i].y + 0.114*image[i].z ;
+    float grey = 0.299f*image[i].x + 0.587f*image[i].y + 0.114f*image[i].z ;
     output[i].x = grey ;
     output[i].y  = grey ;
     output[i].z  = grey ;
@@ -36,7 +36,7 @@ int main( int argc, char** argv ){
     int width = input->GetWidth();
     if(outputGrey == NULL){
       cudaHostAlloc((void**)&outputGrey, width * height * sizeof(uchar4), cudaHostAllocMapped);
-      cudaHostGetDevicePointer(greyDevice, outputGrey, 0);
+      cudaHostGetDevicePointer((void**)&greyDevice, outputGrey, 0);
     }
     int blockSize = 256;
     int numBlocks = 48 ;
@@ -62,5 +62,6 @@ int main( int argc, char** argv ){
         break;
     }
   }
-  cudaHostFree(outputGrey);
+  cudaDeviceSynchronize();
+  cudaFreeHost(outputGrey);
 }
