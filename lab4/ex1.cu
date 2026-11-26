@@ -1,34 +1,26 @@
 #include <jetson-utils/videoSource.h>
 #include <jetson-utils/videoOutput.h>
 
+typedef unsigned int hist_t ;
+
 __global__ void rgb2greyKernel(uchar4* image, uchar4* output, int width, int height ){
-  int indexX = blockIdx.x * blockDim.x + threadIdx.x ;
-  int strideX = blockDim.x * gridDim.x ;
-  int pixels = width * height ;
-  for(int i = indexX ; i < pixels ; i+= strideX){
-    int grey = 0.299*image[i].x + 0.587*image[i].y + 0.114*image[i].z ;
+  int col = blockIdx.x * blockDim.x + threadIdx.x ;
+  int row = blockIdx.y * blockDim.y + threadIdx.y;
+  if(row < height && col < width){
+    int i = row * width + col ;
+    float grey = 0.299f*image[i].x + 0.587f*image[i].y + 0.114f*image[i].z ;
     output[i].x = grey ;
     output[i].y  = grey ;
     output[i].z  = grey ;
   }
 }
 
-__global__ void plotHistogramKernel(uchar4* image, hist_t* histogram, int width, int height, int max_freq){
-  int index = blockIdx.x * blockDim.x + threadIdx.x;
-  uchar4 white_pixel = make_uchar4(255, 255, 255, 255);
-  uchar4 black_pixel = make_uchar4(0, 0, 0, 255);
-  if (index < 256){
-    int freq = histogram[index] * 256 / max_freq;
-    for (int i = 0; i < 256; i++){
-      int row = height - i - 1;
-      if (i <= freq){
-        image[row * width + 2*index] = white_pixel;
-        image[row * width + 2*index+1] = white_pixel;
-      } else {
-        image[row * width + 2*index] = black_pixel;
-        image[row * width + 2*index+1] = black_pixel;
-      }
-    }
+__global__ void calcHistogramKernel(uchar4* image, hist_t* histogram, int width, int height ){
+  int col = blockIdx.x * blockDim.x + threadIdx.x ;
+  int row = blockIdx.y * blockDim.y + threadIdx.y;
+  if(row < height && col < width){
+    int i = row * width + col ;
+    histogram[image[i].x] += 1 ;
   }
 }
 
@@ -39,9 +31,12 @@ int main( int argc, char** argv ){
   videoOutput* greyOut = videoOutput::Create("display://0");
   uchar4* outputGrey = NULL ;
   uchar4* greyDevice = NULL ;
+  hist_t histogram[256] ;
+  hist_t* d_histogram ;
+  cudaMalloc(&d_histogram, 256 * sizeof(hist_t));
   
   if ( !input )
-  return 0;
+    return 0;
   // capture/display loop
   while (true){
     uchar4* image = NULL; // can be uchar3, uchar4, float3, float4
@@ -55,17 +50,26 @@ int main( int argc, char** argv ){
     int width = input->GetWidth();
     if(outputGrey == NULL){
       cudaHostAlloc((void**)&outputGrey, width * height * sizeof(uchar4), cudaHostAllocMapped);
-      cudaHostGetDevicePointer(greyDevice, outputGrey, 0);
+      cudaHostGetDevicePointer((void**)&greyDevice, outputGrey, 0);
     }
-    int blockSize = 256;
-    int numBlocks = 48 ;
-    rgb2greyKernel<<<numBlocks, blockSize>>>(image, greyDevice, input->GetWidth(), input->GetHeight());
+    
+    dim3 DimBlock(32, 8) ;
+    dim3 DimGrid((width + 31)/32, (height + 7)/8);
+    rgb2greyKernel<<<DimGrid, DimBlock>>>(image, greyDevice, width, height);
+    cudaMemset(d_histogram, 0, 256 *sizeof(hist_t));
+    calcHistogramKernel<<<DimGrid, DimBlock>>>(greyDevice, d_histogram, width, height);
+    cudaMemcpy(histogram, d_histogram, 256 * sizeof(hist_t), cudaMemcpyDeviceToHost);
+    unsigned int sum = 0 ;
+    for(int i = 0 ; i < 256 ; i++){
+      sum = histogram[i] ;
+    }
+   
     if ( output != NULL ) {
       output->Render(image, input->GetWidth(), input->GetHeight());
       // Update status bar
       char str[256];
-      sprintf(str, "Camera Viewer (%ux%u) | %0.1f FPS", input->GetWidth(),
-      input->GetHeight(), output->GetFrameRate());
+      sprintf(str, "Camera Viewer (%ux%u) | %0.1f FPS Sum:%u ", input->GetWidth(),
+      input->GetHeight(), output->GetFrameRate(), sum);
       output->SetStatus(str);
       if (!output->IsStreaming()) // check if the user quit
         break;
@@ -74,12 +78,14 @@ int main( int argc, char** argv ){
       greyOut->Render(outputGrey, input->GetWidth(), input->GetHeight());
       // Update status bar
       char str[256];
-      sprintf(str, "Camera Viewer Grey (%ux%u) | %0.1f FPS", input->GetWidth(),
-      input->GetHeight(), greyOut->GetFrameRate());
+      sprintf(str, "Camera Viewer Grey (%ux%u) | %0.1f FPS Sum:%u ", input->GetWidth(),
+      input->GetHeight(), greyOut->GetFrameRate(), sum);
       greyOut->SetStatus(str);
       if (!greyOut->IsStreaming()) // check if the user quit
         break;
     }
   }
-  cudaHostFree(outputGrey);
+  cudaDeviceSynchronize();
+  cudaFreeHost(outputGrey);
+  cudaFree(d_histogram);
 }
