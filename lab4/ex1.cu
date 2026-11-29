@@ -21,6 +21,7 @@ __global__ void calcHistogramKernel(uchar4* image, hist_t* histogram, int width,
   if(row < height && col < width){
     int i = row * width + col ;
     histogram[image[i].x] += 1 ;
+    //atomicAdd(histogram[image[i].x], 1);
   }
 }
 
@@ -61,14 +62,14 @@ int main( int argc, char** argv ){
     cudaMemcpy(histogram, d_histogram, 256 * sizeof(hist_t), cudaMemcpyDeviceToHost);
     unsigned int sum = 0 ;
     for(int i = 0 ; i < 256 ; i++){
-      sum = histogram[i] ;
+      sum += histogram[i] ;
     }
    
     if ( output != NULL ) {
       output->Render(image, input->GetWidth(), input->GetHeight());
       // Update status bar
       char str[256];
-      sprintf(str, "Camera Viewer (%ux%u) | %0.1f FPS Sum:%u ", input->GetWidth(),
+      sprintf(str, "Camera Viewer (%ux%u) | %0.1f FPS | Sum:%u ", input->GetWidth(),
       input->GetHeight(), output->GetFrameRate(), sum);
       output->SetStatus(str);
       if (!output->IsStreaming()) // check if the user quit
@@ -78,7 +79,7 @@ int main( int argc, char** argv ){
       greyOut->Render(outputGrey, input->GetWidth(), input->GetHeight());
       // Update status bar
       char str[256];
-      sprintf(str, "Camera Viewer Grey (%ux%u) | %0.1f FPS Sum:%u ", input->GetWidth(),
+      sprintf(str, "Camera Viewer Grey (%ux%u) | %0.1f FPS | Sum:%u ", input->GetWidth(),
       input->GetHeight(), greyOut->GetFrameRate(), sum);
       greyOut->SetStatus(str);
       if (!greyOut->IsStreaming()) // check if the user quit
