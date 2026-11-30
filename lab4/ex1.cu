@@ -20,8 +20,8 @@ __global__ void calcHistogramKernel(uchar4* image, hist_t* histogram, int width,
   int row = blockIdx.y * blockDim.y + threadIdx.y;
   if(row < height && col < width){
     int i = row * width + col ;
-    histogram[image[i].x] += 1 ;
-    //atomicAdd(histogram[image[i].x], 1);
+    //histogram[image[i].x] += 1 ;
+    atomicAdd(&histogram[image[i].x], 1);
   }
 }
 

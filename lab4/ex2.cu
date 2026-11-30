@@ -11,12 +11,20 @@ __global__ void plotHistogramKernel(uchar4* image, hist_t* histogram, int width,
     int freq = histogram[index] * 256 / max_freq;
     for (int i = 0; i < 256; i++){
       int row = height - i - 1;
+      float alpha = 0.5f ;
+      int pixel = row * width + 2*index ;
+      uchar4 original = image[pixel] ;
       if (i <= freq){
-        image[row * width + 2*index] = white_pixel;
-        image[row * width + 2*index+1] = white_pixel;
+        image[pixel] = white_pixel;
+        image[pixel + 1] = white_pixel ;
       } else {
-        image[row * width + 2*index] = black_pixel;
-        image[row * width + 2*index+1] = black_pixel;
+        image[pixel].x = alpha * black_pixel.x + alpha * original.x ;
+        image[pixel].y = alpha * black_pixel.y + alpha * original.y ;
+        image[pixel].z = alpha * black_pixel.z + alpha * original.z ;
+        image[pixel + 1].x = alpha * black_pixel.x + alpha * original.x ;
+        image[pixel + 1].y = alpha * black_pixel.y + alpha * original.y ;
+        image[pixel + 1].z = alpha * black_pixel.z + alpha * original.z ;
+
       }
     }
   }
@@ -40,8 +48,7 @@ __global__ void calcHistogramKernel(uchar4* image, hist_t* histogram, int width,
   int row = blockIdx.y * blockDim.y + threadIdx.y;
   if(row < height && col < width){
     int i = row * width + col ;
-    histogram[image[i].x] += 1 ;
-    //atomicAdd(histogram[image[i].x], 1);
+    atomicAdd(&histogram[image[i].x], 1);
   }
 }
 
@@ -84,7 +91,7 @@ int main( int argc, char** argv ){
     for(int i = 0 ; i < 256 ; i++){
       sum += histogram[i] ;
     }
-    plotHistogramKernel<<<1, 246>>>(image, histogram, width, height, 20000);
+    plotHistogramKernel<<<1, 256>>>(image, d_histogram, width, height, 20000);
     if ( output != NULL ) {
       output->Render(image, input->GetWidth(), input->GetHeight());
       // Update status bar
