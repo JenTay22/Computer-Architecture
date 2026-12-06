@@ -1,0 +1,184 @@
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 8844 (/home/hpc27/Computer-Architecture/lab5/ex1)
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+==PROF== Profiling "reduceSum(int *, int *, int)" - 0: NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+....50%....100% - 8 passes
+Total Sum (GPU) = 830584179
+Total Sum (CPU) = 830584179
+==PROF== Disconnected from process 8844
+[8844] ex1@127.0.0.1
+  reduceSum(int *, int *, int) (16384, 1, 1)x(512, 1, 1), Context 1, Stream 7, Device 0, CC 8.7
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    SM Frequency                    Mhz       912,77
+    Elapsed Cycles                cycle    3 797 599
+    Memory Throughput                 %        46,66
+    Duration                         ms         4,16
+    L1/TEX Cache Throughput           %        46,71
+    L2 Cache Throughput               %        17,00
+    SM Active Cycles              cycle 3 716 588,50
+    Compute (SM) Throughput           %        65,02
+    ----------------------- ----------- ------------
+
+    OPT   Compute is more heavily utilized than Memory: Look at the Compute Workload Analysis section to see what the   
+          compute pipelines are spending their time doing. Also, consider whether any computation is redundant and      
+          could be reduced or moved to look-up tables.                                                                  
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                   512
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                 16 384
+    Registers Per Thread             register/thread              16
+    Shared Memory Configuration Size           Kbyte           16,38
+    Driver Shared Memory Per Block       Kbyte/block            1,02
+    Dynamic Shared Memory Per Block      Kbyte/block            4,10
+    Static Shared Memory Per Block        byte/block               0
+    # SMs                                         SM               8
+    Threads                                   thread       8 388 608
+    Uses Green Context                                             0
+    Waves Per SM                                              682,67
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            8
+    Block Limit Shared Mem                block            3
+    Block Limit Warps                     block            3
+    Theoretical Active Warps per SM        warp           48
+    Theoretical Occupancy                     %          100
+    Achieved Occupancy                        %        95,56
+    Achieved Active Warps Per SM           warp        45,87
+    ------------------------------- ----------- ------------
+
+    Section: GPU and Memory Workload Distribution
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    Average L1 Active Cycles         cycle 3 716 588,50
+    Total L1 Elapsed Cycles          cycle   29 768 536
+    Average L2 Active Cycles         cycle    3 507 867
+    Total L2 Elapsed Cycles          cycle   15 191 168
+    Average SM Active Cycles         cycle 3 716 588,50
+    Total SM Elapsed Cycles          cycle   29 768 536
+    Average SMSP Active Cycles       cycle 3 717 434,75
+    Total SMSP Elapsed Cycles        cycle  119 074 144
+    -------------------------- ----------- ------------
+
+    WRN   The optional metric dram__cycles_active.avg could not be found. Collecting it as an additional metric could   
+          enable the rule to provide more guidance.
+
+
+
+
+1024:
+
+==WARNING== Note: Running with unmodified GPU clocks. If not controlled otherwise, profiling results may be inconsistent.
+==PROF== Connected to process 9105 (/home/hpc27/Computer-Architecture/lab5/ex1)
+==PROF== Profiling "reduceSum(int *, int *, int)" - 0: NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+NvMapMemAllocInternalTagged: 1075072515 error 12
+NvMapMemHandleAlloc: error 0
+0%
+==WARNING== Backing up device memory in system memory. Kernel replay might be slow. Consider using "--replay-mode application" to avoid memory save-and-restore.
+....50%....100% - 8 passes
+Total Sum (GPU) = 830584179
+Total Sum (CPU) = 830584179
+==PROF== Disconnected from process 9105
+[9105] ex1@127.0.0.1
+  reduceSum(int *, int *, int) (8192, 1, 1)x(1024, 1, 1), Context 1, Stream 7, Device 0, CC 8.7
+    Section: GPU Speed Of Light Throughput
+    ----------------------- ----------- ------------
+    Metric Name             Metric Unit Metric Value
+    ----------------------- ----------- ------------
+    SM Frequency                    Mhz       912,14
+    Elapsed Cycles                cycle    6 816 540
+    Memory Throughput                 %        29,88
+    Duration                         ms         7,47
+    L1/TEX Cache Throughput           %        30,63
+    L2 Cache Throughput               %         9,55
+    SM Active Cycles              cycle 5 884 758,12
+    Compute (SM) Throughput           %        43,75
+    ----------------------- ----------- ------------
+
+    OPT   This kernel exhibits low compute throughput and memory bandwidth utilization relative to the peak performance 
+          of this device. Achieved compute throughput and/or memory bandwidth below 60.0% of peak typically indicate    
+          latency issues. Look at Scheduler Statistics and Warp State Statistics for potential reasons.                 
+
+    Section: Launch Statistics
+    -------------------------------- --------------- ---------------
+    Metric Name                          Metric Unit    Metric Value
+    -------------------------------- --------------- ---------------
+    Block Size                                                 1 024
+    Function Cache Configuration                     CachePreferNone
+    Grid Size                                                  8 192
+    Registers Per Thread             register/thread              16
+    Shared Memory Configuration Size           Kbyte           16,38
+    Driver Shared Memory Per Block       Kbyte/block            1,02
+    Dynamic Shared Memory Per Block      Kbyte/block            8,19
+    Static Shared Memory Per Block        byte/block               0
+    # SMs                                         SM               8
+    Threads                                   thread       8 388 608
+    Uses Green Context                                             0
+    Waves Per SM                                               1 024
+    -------------------------------- --------------- ---------------
+
+    Section: Occupancy
+    ------------------------------- ----------- ------------
+    Metric Name                     Metric Unit Metric Value
+    ------------------------------- ----------- ------------
+    Block Limit SM                        block           16
+    Block Limit Registers                 block            4
+    Block Limit Shared Mem                block            1
+    Block Limit Warps                     block            1
+    Theoretical Active Warps per SM        warp           32
+    Theoretical Occupancy                     %        66,67
+    Achieved Occupancy                        %        65,56
+    Achieved Active Warps Per SM           warp        31,47
+    ------------------------------- ----------- ------------
+
+    OPT   Est. Local Speedup: 33.33%                                                                                    
+          The 8.00 theoretical warps per scheduler this kernel can issue according to its occupancy are below the       
+          hardware maximum of 12. This kernel's theoretical occupancy (66.7%) is limited by the required amount of      
+          shared memory. This kernel's theoretical occupancy (66.7%) is limited by the number of warps within each      
+          block.                                                                                                        
+
+    Section: GPU and Memory Workload Distribution
+    -------------------------- ----------- ------------
+    Metric Name                Metric Unit Metric Value
+    -------------------------- ----------- ------------
+    Average L1 Active Cycles         cycle 5 884 758,12
+    Total L1 Elapsed Cycles          cycle   48 258 056
+    Average L2 Active Cycles         cycle 2 566 096,50
+    Total L2 Elapsed Cycles          cycle   27 266 936
+    Average SM Active Cycles         cycle 5 884 758,12
+    Total SM Elapsed Cycles          cycle   48 258 056
+    Average SMSP Active Cycles       cycle 5 822 732,31
+    Total SMSP Elapsed Cycles        cycle  193 032 224
+    -------------------------- ----------- ------------
+
+    WRN   The optional metric dram__cycles_active.avg could not be found. Collecting it as an additional metric could   
+          enable the rule to provide more guidance.    
