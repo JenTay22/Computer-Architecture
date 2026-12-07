@@ -1,16 +1,6 @@
 #include <jetson-utils/videoSource.h>
 #include <jetson-utils/videoOutput.h>
 
-#define cudaCheckError(ans) { cudaAssert((ans), __FILE__, __LINE__); }
-
-inline void cudaAssert(cudaError_t code, const char *file, int line, bool abort=true) {
-  if (code != cudaSuccess){
-    fprintf(stderr,"CUDA Error: %s at %s:%d\n", cudaGetErrorString(code), file,
-    line);
-    if (abort) exit(code);
-  }
-}
-
 __global__ void reduceMax(uchar4* gray, int* output, int n){
   extern __shared__ int combinedMax[];
   unsigned int tid = threadIdx.x;
@@ -145,8 +135,8 @@ int main( int argc, char** argv ){
       cudaMalloc((void**)&d_resultSum, blocks * sizeof(int));
     }
     
-    dim3 DimBlock(32, 8) ;
-    dim3 DimGrid((width + 31)/32, (height + 7)/8);
+    dim3 DimBlock(32, 32) ;
+    dim3 DimGrid((width + 31)/32, (height + 31)/32);
     rgb2greyKernel<<<DimGrid, DimBlock>>>(image, greyDevice, width, height);
 
     // Launch the reduction kernel
@@ -154,10 +144,10 @@ int main( int argc, char** argv ){
     reduceMin<<<blocks, threadsPerBlock, smemSize>>>(greyDevice, d_resultMin, num);
     reduceSum<<<blocks, threadsPerBlock, smemSize>>>(greyDevice, d_resultSum, num);
 
-    cudaCheckError(cudaMemcpy(resultMax, d_resultMax, blocks * sizeof(int), cudaMemcpyDeviceToHost));
-    cudaCheckError(cudaMemcpy(resultMin, d_resultMin, blocks * sizeof(int), cudaMemcpyDeviceToHost));
-    cudaCheckError(cudaMemcpy(resultSum, d_resultSum, blocks * sizeof(int), cudaMemcpyDeviceToHost));
-    cudaCheckError(cudaGetLastError());
+    cudaMemcpy(resultMax, d_resultMax, blocks * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaMemcpy(resultMin, d_resultMin, blocks * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaMemcpy(resultSum, d_resultSum, blocks * sizeof(int), cudaMemcpyDeviceToHost);
+    cudaGetLastError();
     // Complete the reduction on the CPU
     int maxNum = 0;
     int minNum = 255;
@@ -192,5 +182,11 @@ int main( int argc, char** argv ){
     }
   }
   cudaDeviceSynchronize();
+  cudaFree(d_resultMax);
+  cudaFree(d_resultMin);
+  cudaFree(d_resultSum);
+  free(resultMax);
+  free(resultMin);
+  free(resultSum);
   cudaFreeHost(outputGrey);
 }
